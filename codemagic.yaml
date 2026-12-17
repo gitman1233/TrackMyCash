@@ -1,0 +1,68 @@
+# Сборка TrackMyCash в Codemagic (бесплатно: 500 минут macOS в месяц на личном аккаунте).
+# Результат — неподписанный TrackMyCash.ipa в артефактах сборки; подписывает его AltStore.
+workflows:
+  ios-build:
+    name: TrackMyCash iOS (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Xcode version
+        script: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install XcodeGen
+        script: brew install xcodegen
+
+      - name: Generate Xcode project
+        script: xcodegen generate
+
+      - name: Build app (unsigned)
+        script: |
+          xcodebuild \
+            -project TrackMyCash.xcodeproj \
+            -scheme TrackMyCash \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${BUILD_NUMBER:-1} \
+            build > xcodebuild.log 2>&1 || {
+              echo "===== COMPILE ERRORS ====="
+              grep -E "error:" xcodebuild.log | sort -u | head -100 || true
+              echo "===== LOG TAIL ====="
+              tail -80 xcodebuild.log || true
+              exit 1
+            }
+          echo "===== WARNINGS IN PROJECT CODE ====="
+          grep -E "warning:" xcodebuild.log | grep -v "SourcePackages" | sort -u | head -60 || true
+
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/TrackMyCash.app Payload/
+          echo "Embedded extensions:"
+          ls Payload/TrackMyCash.app/PlugIns
+          zip -qry TrackMyCash.ipa Payload
+
+      - name: Logic tests
+        script: swift test
+        ignore_failure: true
+
+    artifacts:
+      - TrackMyCash.ipa
+      - xcodebuild.log

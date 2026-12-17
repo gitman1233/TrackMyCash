@@ -57,6 +57,15 @@ workflows:
           cp -R build/Build/Products/Release-iphoneos/TrackMyCash.app Payload/
           echo "Embedded extensions:"
           ls Payload/TrackMyCash.app/PlugIns
+          # Ad-hoc подпись с пустым списком entitlements (сначала расширение, потом приложение).
+          # AltStore при установке читает entitlements из бинарника; у неподписанного их нет,
+          # и AltStore пишет "The data couldn't be read because it isn't in the correct format".
+          for target in Payload/TrackMyCash.app/PlugIns/TrackMyCashWidgets.appex Payload/TrackMyCash.app; do
+            codesign --force --sign - --timestamp=none --generate-entitlement-der \
+              --entitlements Signing/adhoc.entitlements "$target"
+          done
+          codesign --verify --deep --strict --verbose=2 Payload/TrackMyCash.app
+          codesign -d --entitlements - Payload/TrackMyCash.app 2>&1 | tail -5
           zip -qry TrackMyCash.ipa Payload
 
       - name: Logic tests

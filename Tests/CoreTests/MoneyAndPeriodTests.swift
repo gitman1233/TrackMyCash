@@ -21,7 +21,8 @@ final class MoneyTests: XCTestCase {
         XCTAssertEqual(Money.format(14_990, symbol: ""), "149,90")
         XCTAssertEqual(Money.format(-50_000, symbol: ""), "−500")
         XCTAssertEqual(Money.format(123_456_789_00, symbol: ""), "123\u{00A0}456\u{00A0}789")
-        XCTAssertEqual(Money.inputString(14_990), "149,9")
+        XCTAssertEqual(Money.inputString(14_990), "149,90")
+        XCTAssertEqual(Money.parse(Money.inputString(14_990)), 14_990)
         XCTAssertEqual(Money.inputString(1_500_000), "15000")
     }
 

@@ -62,7 +62,7 @@ enum Money {
         return symbol.isEmpty ? body : body + "\u{00A0}" + symbol
     }
 
-    /// Строка для поля ввода: 1_500_000 → "15000", 14_990 → "149,9".
+    /// Строка для поля ввода: 1_500_000 → "15000", 14_990 → "149,90".
     static func inputString(_ minor: Int64) -> String {
         let magnitude = minor.magnitude
         var result = String(magnitude / UInt64(scale))

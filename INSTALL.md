@@ -31,19 +31,16 @@ AltStore продлевает подпись **сам, в фоне**, когда
 Собирает его [Codemagic](https://codemagic.io): на личном аккаунте бесплатно 500 минут
 macOS в месяц, одна сборка — примерно 10–15 минут. Настройки сборки — в файле `codemagic.yaml`.
 
-**Подключение (один раз)**
-1. Открой [codemagic.io](https://codemagic.io) → **Sign up** → **GitHub** → войди своим GitHub.
-   Аккаунт выбирай личный (Personal), не Team — бесплатные минуты есть только у личного.
-2. **Add application** → GitHub → репозиторий **TrackMyCash** → тип проекта *Other* (или iOS).
-   Codemagic сам найдёт `codemagic.yaml`.
-3. **Start new build** → ветка `main` → workflow **TrackMyCash iOS (unsigned)**.
-   Дальше сборка запускается сама при каждом изменении кода.
+Проект **TrackMyCash** уже добавлен в Codemagic. Новая сборка запускается вручную:
+в Codemagic → TrackMyCash → **Start new build** → ветка `main` → **TrackMyCash iOS (unsigned)**,
+или Claude запускает её через API.
 
 **Где взять приложение**
-Готовый `TrackMyCash.ipa` — на странице сборки в Codemagic, раздел **Artifacts**.
-Когда Claude выкладывает сборку в GitHub Releases, она также доступна по постоянной ссылке:
+Последняя проверенная сборка всегда лежит по постоянной ссылке:
 
 **https://github.com/gitman1233/TrackMyCash/releases/latest/download/TrackMyCash.ipa**
+
+Также `TrackMyCash.ipa` есть на странице каждой сборки в Codemagic, в разделе **Artifacts**.
 
 > GitHub Actions на этом аккаунте сейчас заблокированы из-за долга по оплате GitHub, поэтому
 > `.github/workflows/build.yml` отключён. Если долг закрыть — его можно снова включить.

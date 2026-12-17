@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -63,6 +66,18 @@ jobs:
           name: TrackMyCash-ipa
           path: TrackMyCash.ipa
           retention-days: 30
+
+      # Постоянная ссылка на последнюю сборку (открывается на iPhone без входа в GitHub):
+      # https://github.com/<owner>/<repo>/releases/latest/download/TrackMyCash.ipa
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${{ github.run_number }}"
+          gh release create "$TAG" TrackMyCash.ipa \
+            --title "TrackMyCash, сборка ${{ github.run_number }}" \
+            --notes "Сборка из коммита ${{ github.sha }}. Установка: SideStore → My Apps → + → TrackMyCash.ipa" \
+            --latest
 
       - name: Logic tests
         if: always()
